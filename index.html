@@ -8,7 +8,33 @@
 </head>
 <body>
 
-    <div class="dashboard">
+    <!-- ANIMATED INTRO -->
+    <section id="introScreen" class="intro-screen">
+        <div class="intro-glow"></div>
+
+        <div class="intro-content">
+            <div class="intro-logo">T</div>
+            <p class="intro-small">SMART TEAM MANAGEMENT</p>
+
+            <h1>
+                TEAM <span>AVAILABILITY</span><br>
+                TRACKER
+            </h1>
+
+            <p class="intro-description">
+                Keeping teams connected, one update at a time.
+            </p>
+
+            <div class="loading-track">
+                <div class="loading-progress"></div>
+            </div>
+
+            <p class="intro-loading">PREPARING YOUR WORKSPACE...</p>
+        </div>
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboard" class="dashboard hidden">
 
         <aside class="sidebar">
             <div class="brand">
@@ -17,7 +43,7 @@
             </div>
 
             <nav>
-                <a class="active" href="/">▦ Dashboard</a>
+                <a class="active" href="#dashboard">▦ Dashboard</a>
                 <a href="#team">♙ Team Members</a>
             </nav>
 
@@ -33,7 +59,9 @@
                 <div>
                     <p class="eyebrow">TEAM MANAGEMENT</p>
                     <h1>Availability Dashboard</h1>
-                    <p class="subtitle">Manage your team's availability in one place.</p>
+                    <p class="subtitle">
+                        Manage your team's availability in one place.
+                    </p>
                 </div>
 
                 <div class="admin-profile">
@@ -75,14 +103,16 @@
             </section>
 
             <section class="team-section" id="team">
+
                 <div class="section-heading">
                     <div>
                         <h2>Team Members</h2>
-                        <p>Switch availability on or off for each member.</p>
+                        <p>Manage people and update their availability.</p>
                     </div>
-                    <span class="live-badge">
-                        <span class="status-dot"></span> LIVE STATUS
-                    </span>
+
+                    <button class="add-button" id="addMemberBtn">
+                        + Add Member
+                    </button>
                 </div>
 
                 <div class="team-table">
@@ -91,6 +121,7 @@
                         <span>ROLE</span>
                         <span>STATUS</span>
                         <span>AVAILABILITY</span>
+                        <span>ACTIONS</span>
                     </div>
 
                     <div id="teamList">
@@ -106,6 +137,43 @@
             </footer>
 
         </main>
+    </div>
+
+    <!-- ADD / EDIT MEMBER MODAL -->
+    <div class="modal hidden" id="memberModal">
+        <div class="modal-box">
+            <button class="close-button" id="closeModal">×</button>
+
+            <p class="eyebrow">TEAM MANAGEMENT</p>
+            <h2 id="modalTitle">Add Team Member</h2>
+            <p class="modal-description">
+                Enter the details of your team member.
+            </p>
+
+            <form id="memberForm">
+                <label for="memberName">Full Name</label>
+                <input
+                    type="text"
+                    id="memberName"
+                    placeholder="Enter member name"
+                    required
+                    maxlength="60"
+                >
+
+                <label for="memberRole">Role / Position</label>
+                <input
+                    type="text"
+                    id="memberRole"
+                    placeholder="e.g. Frontend Developer"
+                    required
+                    maxlength="60"
+                >
+
+                <button type="submit" class="save-button" id="saveMemberBtn">
+                    Save Member
+                </button>
+            </form>
+        </div>
     </div>
 
     <script src="/static/script.js"></script>
