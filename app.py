@@ -39,7 +39,8 @@ def initialize_database():
         ]
 
         conn.executemany(
-            "INSERT INTO team_members (name, role, available) VALUES (?, ?, ?)",
+            """INSERT INTO team_members (name, role, available)
+               VALUES (?, ?, ?)""",
             members
         )
 
@@ -63,18 +64,92 @@ def get_members():
     return jsonify([dict(member) for member in members])
 
 
+@app.route("/api/members", methods=["POST"])
+def add_member():
+    data = request.get_json(silent=True) or {}
+
+    name = str(data.get("name", "")).strip()
+    role = str(data.get("role", "")).strip()
+
+    if not name or not role:
+        return jsonify({"error": "Name and role are required"}), 400
+
+    conn = get_db()
+    cursor = conn.execute(
+        """INSERT INTO team_members (name, role, available)
+           VALUES (?, ?, 0)""",
+        (name, role)
+    )
+
+    member_id = cursor.lastrowid
+    conn.commit()
+
+    member = conn.execute(
+        "SELECT * FROM team_members WHERE id = ?",
+        (member_id,)
+    ).fetchone()
+
+    conn.close()
+
+    return jsonify(dict(member)), 201
+
+
 @app.route("/api/members/<int:member_id>", methods=["PUT"])
 def update_member(member_id):
     data = request.get_json(silent=True) or {}
 
-    if "available" not in data or not isinstance(data["available"], bool):
-        return jsonify({"error": "A boolean availability value is required"}), 400
+    conn = get_db()
 
+    existing = conn.execute(
+        "SELECT * FROM team_members WHERE id = ?",
+        (member_id,)
+    ).fetchone()
+
+    if existing is None:
+        conn.close()
+        return jsonify({"error": "Team member not found"}), 404
+
+    name = str(data.get("name", existing["name"])).strip()
+    role = str(data.get("role", existing["role"])).strip()
+
+    if not name or not role:
+        conn.close()
+        return jsonify({"error": "Name and role cannot be empty"}), 400
+
+    available = existing["available"]
+
+    if "available" in data:
+        if not isinstance(data["available"], bool):
+            conn.close()
+            return jsonify({"error": "Availability must be true or false"}), 400
+        available = int(data["available"])
+
+    conn.execute(
+        """UPDATE team_members
+           SET name = ?, role = ?, available = ?
+           WHERE id = ?""",
+        (name, role, available, member_id)
+    )
+
+    conn.commit()
+
+    updated = conn.execute(
+        "SELECT * FROM team_members WHERE id = ?",
+        (member_id,)
+    ).fetchone()
+
+    conn.close()
+
+    return jsonify(dict(updated))
+
+
+@app.route("/api/members/<int:member_id>", methods=["DELETE"])
+def delete_member(member_id):
     conn = get_db()
 
     result = conn.execute(
-        "UPDATE team_members SET available = ? WHERE id = ?",
-        (int(data["available"]), member_id)
+        "DELETE FROM team_members WHERE id = ?",
+        (member_id,)
     )
 
     conn.commit()
@@ -83,11 +158,7 @@ def update_member(member_id):
     if result.rowcount == 0:
         return jsonify({"error": "Team member not found"}), 404
 
-    return jsonify({
-        "success": True,
-        "id": member_id,
-        "available": data["available"]
-    })
+    return jsonify({"success": True})
 
 
 initialize_database()
