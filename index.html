@@ -1,71 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Team Availability Tracker</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#211238">
+    <title>Team Availability Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
-  <section id="introScreen" class="intro-screen">
-    <div class="intro-content">
-      <div class="logo">TS</div>
-      <h1>Team Availability Tracker</h1>
-      <p>Manage your team. Stay connected.</p>
-      <div class="loading-bar"><span></span></div>
-    </div>
-  </section>
+    <!-- CINEMATIC INTRO -->
+    <section id="introScreen" class="intro-screen">
+        <div class="intro-orb orb-one"></div>
+        <div class="intro-orb orb-two"></div>
 
-  <main id="dashboard" class="dashboard hidden">
-    <header class="topbar">
-      <div>
-        <h1>TeamSync</h1>
-        <p>Team Availability Dashboard</p>
-      </div>
-      <button id="addMemberBtn" class="primary-btn">+ Add Member</button>
-    </header>
+        <div class="intro-content">
+            <div class="logo">TS</div>
+            <p class="intro-label">WELCOME TO</p>
+            <h1>Team Availability<br><span>Tracker</span></h1>
+            <p class="intro-subtitle">One team. One space. Better collaboration.</p>
 
-    <section class="stats">
-      <div class="stat-card">
-        <span>Total Members</span>
-        <h2 id="totalMembers">0</h2>
-      </div>
-      <div class="stat-card">
-        <span>Available</span>
-        <h2 id="availableMembers">0</h2>
-      </div>
-      <div class="stat-card">
-        <span>Unavailable</span>
-        <h2 id="unavailableMembers">0</h2>
-      </div>
+            <div class="loading-track">
+                <div class="loading-progress"></div>
+            </div>
+            <p class="loading-text">Preparing your workspace...</p>
+        </div>
     </section>
 
-    <section class="team-section">
-      <h2>Our Team Members</h2>
-      <div id="memberList" class="member-list"></div>
-    </section>
-  </main>
+    <!-- DASHBOARD -->
+    <main id="dashboard" class="dashboard hidden">
 
-  <div id="memberModal" class="modal hidden">
-    <div class="modal-box">
-      <button id="closeModal" class="close-btn" type="button">×</button>
-      <h2 id="modalTitle">Add Member</h2>
+        <header class="topbar">
+            <div class="brand">
+                <div class="small-logo">TS</div>
+                <div>
+                    <h1>TeamSync</h1>
+                    <p>Your team's workspace</p>
+                </div>
+            </div>
+            <button id="addMemberBtn" class="primary-btn">+ Add Member</button>
+        </header>
 
-      <form id="memberForm">
-        <label for="memberName">Member Name</label>
-        <input id="memberName" type="text" required>
+        <section class="welcome">
+            <p class="eyebrow">TEAM OVERVIEW</p>
+            <h2>Manage your team effortlessly.</h2>
+            <p>Keep track of who's available and ready to collaborate.</p>
+        </section>
 
-        <label for="memberRole">Role</label>
-        <input id="memberRole" type="text" required>
+        <section class="stats">
+            <article class="stat-card">
+                <div class="stat-icon">👥</div>
+                <p>Total Members</p>
+                <h2 id="totalMembers">0</h2>
+            </article>
 
-        <button id="saveMemberBtn" class="primary-btn" type="submit">
-          Add Member
-        </button>
-      </form>
+            <article class="stat-card">
+                <div class="stat-icon">✦</div>
+                <p>Available</p>
+                <h2 id="availableMembers">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">◷</div>
+                <p>Unavailable</p>
+                <h2 id="unavailableMembers">0</h2>
+            </article>
+        </section>
+
+        <section class="team-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR PEOPLE</p>
+                    <h2>Team Members</h2>
+                </div>
+                <span class="live-label"><span></span> LIVE STATUS</span>
+            </div>
+
+            <div id="memberList" class="member-list">
+                <p class="loading-members">Loading team members...</p>
+            </div>
+        </section>
+
+        <footer>Made for better teamwork · TeamSync</footer>
+    </main>
+
+    <!-- ADD / EDIT MODAL -->
+    <div id="memberModal" class="modal hidden">
+        <div class="modal-box">
+            <button id="closeModal" class="close-btn" type="button">×</button>
+
+            <p class="eyebrow">TEAM MANAGEMENT</p>
+            <h2 id="modalTitle">Add a team member</h2>
+            <p class="modal-description">Enter the member's details below.</p>
+
+            <form id="memberForm">
+                <label for="memberName">Full name</label>
+                <input id="memberName" type="text"
+                       placeholder="Enter member name" required maxlength="80">
+
+                <label for="memberRole">Role</label>
+                <input id="memberRole" type="text"
+                       placeholder="Enter team role" required maxlength="80">
+
+                <button id="saveMemberBtn" class="primary-btn save-btn" type="submit">
+                    Add Member
+                </button>
+            </form>
+        </div>
     </div>
-  </div>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="/static/script.js" defer></script>
 </body>
 </html>
