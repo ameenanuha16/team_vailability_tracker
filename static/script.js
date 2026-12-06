@@ -1,291 +1,257 @@
-const teamList = document.getElementById("teamList");
-const totalCount = document.getElementById("totalCount");
-const availableCount = document.getElementById("availableCount");
-const unavailableCount = document.getElementById("unavailableCount");
-const message = document.getElementById("message");
+const introScreen = document.getElementById("introScreen");
+const dashboard = document.getElementById("dashboard");
 
-const modal = document.getElementById("memberModal");
+const memberList = document.getElementById("memberList");
+const totalMembers = document.getElementById("totalMembers");
+const availableMembers = document.getElementById("availableMembers");
+const unavailableMembers = document.getElementById("unavailableMembers");
+
+const addMemberBtn = document.getElementById("addMemberBtn");
+const memberModal = document.getElementById("memberModal");
 const memberForm = document.getElementById("memberForm");
 const memberName = document.getElementById("memberName");
 const memberRole = document.getElementById("memberRole");
 const modalTitle = document.getElementById("modalTitle");
 const saveMemberBtn = document.getElementById("saveMemberBtn");
+const closeModalBtn = document.getElementById("closeModal");
 
 let editingMemberId = null;
-let membersData = [];
+let members = [];
 
-// INTRO ANIMATION
+// CINEMATIC INTRO
 window.addEventListener("load", () => {
+  setTimeout(() => {
+    introScreen.classList.add("intro-hide");
+
     setTimeout(() => {
-        document.getElementById("introScreen").classList.add("intro-hide");
-        document.getElementById("dashboard").classList.remove("hidden");
-        document.getElementById("dashboard").classList.add("dashboard-show");
-        loadMembers();
-    }, 3200);
+      introScreen.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      loadMembers();
+    }, 800);
+  }, 3200);
 });
 
 // LOAD MEMBERS
 async function loadMembers() {
-    try {
-        const response = await fetch("/api/members");
+  try {
+    const response = await fetch("/api/members");
 
-        if (!response.ok) {
-            throw new Error("Unable to load team members.");
-        }
-
-        membersData = await response.json();
-
-        displayMembers(membersData);
-        updateDashboard(membersData);
-
-    } catch (error) {
-        teamList.innerHTML =
-            '<p class="loading">Could not load team members. Please refresh.</p>';
-
-        showMessage(error.message, true);
+    if (!response.ok) {
+      throw new Error("Unable to load members");
     }
+
+    members = await response.json();
+    renderMembers();
+    updateStats();
+
+  } catch (error) {
+    memberList.innerHTML =
+      "<p>Unable to load team members. Please refresh the page.</p>";
+    console.error(error);
+  }
 }
 
 // DISPLAY MEMBERS
-function displayMembers(members) {
-    teamList.innerHTML = "";
+function renderMembers() {
+  memberList.innerHTML = "";
 
-    if (members.length === 0) {
-        teamList.innerHTML =
-            '<p class="loading">No team members yet. Add your first member!</p>';
-        return;
-    }
+  if (members.length === 0) {
+    memberList.innerHTML = "<p>No team members yet. Add your first member!</p>";
+    return;
+  }
 
-    members.forEach((member, index) => {
-        const isAvailable = Boolean(member.available);
+  members.forEach((member, index) => {
+    const card = document.createElement("div");
+    card.className = "member-card";
+    card.style.animationDelay = `${index * 0.1}s`;
 
-        const row = document.createElement("div");
-        row.className = "member-row";
-        row.style.animationDelay = `${index * 0.08}s`;
+    const info = document.createElement("div");
+    info.className = "member-info";
 
-        row.innerHTML = `
-            <div class="member-info">
-                <div class="avatar member-avatar">
-                    ${escapeHTML(member.name.charAt(0).toUpperCase())}
-                </div>
-                <div class="member-name">${escapeHTML(member.name)}</div>
-            </div>
+    const name = document.createElement("h3");
+    name.textContent = member.name;
 
-            <div class="member-role">${escapeHTML(member.role)}</div>
+    const role = document.createElement("p");
+    role.textContent = member.role;
 
-            <div>
-                <span class="status-label ${isAvailable ? "available" : "unavailable"}">
-                    <span class="status-dot"></span>
-                    ${isAvailable ? "Available" : "Unavailable"}
-                </span>
-            </div>
+    info.append(name, role);
 
-            <div>
-                <label class="toggle" aria-label="Change availability for ${escapeHTML(member.name)}">
-                    <input
-                        type="checkbox"
-                        class="availability-toggle"
-                        ${isAvailable ? "checked" : ""}
-                    >
-                    <span class="slider"></span>
-                </label>
-            </div>
+    const actions = document.createElement("div");
+    actions.className = "member-actions";
 
-            <div class="action-buttons">
-                <button class="edit-button" type="button">Edit</button>
-                <button class="delete-button" type="button">Delete</button>
-            </div>
-        `;
+    const status = document.createElement("span");
+    status.className = member.available
+      ? "status available"
+      : "status unavailable";
 
-        const toggle = row.querySelector(".availability-toggle");
+    status.textContent = member.available ? "Available" : "Unavailable";
 
-        toggle.addEventListener("change", () => {
-            updateAvailability(member.id, toggle.checked, toggle);
-        });
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.className = "availability-toggle";
+    toggle.checked = Boolean(member.available);
+    toggle.setAttribute("aria-label", `Availability for ${member.name}`);
 
-        row.querySelector(".edit-button").addEventListener("click", () => {
-            openEditModal(member);
-        });
-
-        row.querySelector(".delete-button").addEventListener("click", () => {
-            deleteMember(member.id);
-        });
-
-        teamList.appendChild(row);
+    toggle.addEventListener("change", async () => {
+      await updateAvailability(member.id, toggle.checked);
     });
+
+    const editButton = document.createElement("button");
+    editButton.className = "action-btn";
+    editButton.textContent = "Edit";
+
+    editButton.addEventListener("click", () => {
+      openEditModal(member);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "action-btn delete-btn";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      deleteMember(member.id);
+    });
+
+    actions.append(status, toggle, editButton, deleteButton);
+    card.append(info, actions);
+    memberList.appendChild(card);
+  });
 }
 
-// PREVENT HTML INJECTION
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
+// UPDATE DASHBOARD COUNTS
+function updateStats() {
+  const available = members.filter(member => Boolean(member.available)).length;
+
+  totalMembers.textContent = members.length;
+  availableMembers.textContent = available;
+  unavailableMembers.textContent = members.length - available;
 }
 
-// DASHBOARD COUNTS
-function updateDashboard(members) {
-    const total = members.length;
-    const available = members.filter(
-        member => Boolean(member.available)
-    ).length;
+// UPDATE AVAILABILITY
+async function updateAvailability(id, available) {
+  try {
+    const response = await fetch(`/api/members/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ available })
+    });
 
-    totalCount.textContent = total;
-    availableCount.textContent = available;
-    unavailableCount.textContent = total - available;
-}
-
-// STATUS MESSAGE
-function showMessage(text, isError = false) {
-    message.textContent = text;
-    message.className = isError ? "message error" : "message";
-}
-
-// AVAILABILITY UPDATE
-async function updateAvailability(id, available, toggle) {
-    toggle.disabled = true;
-    showMessage("Saving availability...");
-
-    try {
-        const response = await fetch(`/api/members/${id}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ available })
-        });
-
-        if (!response.ok) {
-            throw new Error("Could not save availability.");
-        }
-
-        showMessage("Availability updated successfully!");
-        await loadMembers();
-
-    } catch (error) {
-        toggle.checked = !available;
-        showMessage(error.message, true);
-    } finally {
-        toggle.disabled = false;
+    if (!response.ok) {
+      throw new Error("Could not update availability");
     }
+
+    await loadMembers();
+
+  } catch (error) {
+    alert("Unable to update availability. Please try again.");
+    console.error(error);
+    await loadMembers();
+  }
 }
 
-// OPEN ADD MODAL
-document.getElementById("addMemberBtn").addEventListener("click", () => {
-    editingMemberId = null;
-    memberForm.reset();
-    modalTitle.textContent = "Add Team Member";
-    saveMemberBtn.textContent = "Add Member";
-    modal.classList.remove("hidden");
+// OPEN ADD MEMBER
+addMemberBtn.addEventListener("click", () => {
+  editingMemberId = null;
+  modalTitle.textContent = "Add New Member";
+  saveMemberBtn.textContent = "Add Member";
+  memberForm.reset();
+  memberModal.classList.remove("hidden");
 });
 
-// OPEN EDIT MODAL
+// OPEN EDIT MEMBER
 function openEditModal(member) {
-    editingMemberId = member.id;
-    memberName.value = member.name;
-    memberRole.value = member.role;
+  editingMemberId = member.id;
 
-    modalTitle.textContent = "Edit Team Member";
-    saveMemberBtn.textContent = "Save Changes";
-    modal.classList.remove("hidden");
+  modalTitle.textContent = "Edit Member";
+  saveMemberBtn.textContent = "Save Changes";
+
+  memberName.value = member.name;
+  memberRole.value = member.role;
+
+  memberModal.classList.remove("hidden");
 }
 
 // CLOSE MODAL
 function closeModal() {
-    modal.classList.add("hidden");
-    memberForm.reset();
-    editingMemberId = null;
+  memberModal.classList.add("hidden");
+  memberForm.reset();
+  editingMemberId = null;
 }
 
-document.getElementById("closeModal").addEventListener("click", closeModal);
+closeModalBtn.addEventListener("click", closeModal);
 
-modal.addEventListener("click", event => {
-    if (event.target === modal) {
-        closeModal();
-    }
+memberModal.addEventListener("click", event => {
+  if (event.target === memberModal) {
+    closeModal();
+  }
 });
 
 // ADD OR EDIT MEMBER
 memberForm.addEventListener("submit", async event => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const name = memberName.value.trim();
-    const role = memberRole.value.trim();
+  const name = memberName.value.trim();
+  const role = memberRole.value.trim();
 
-    if (!name || !role) {
-        showMessage("Please enter both name and role.", true);
-        return;
+  if (!name || !role) {
+    alert("Please enter both name and role.");
+    return;
+  }
+
+  const isEditing = editingMemberId !== null;
+  const url = isEditing
+    ? `/api/members/${editingMemberId}`
+    : "/api/members";
+
+  const method = isEditing ? "PUT" : "POST";
+
+  saveMemberBtn.disabled = true;
+
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, role })
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to save member");
     }
 
-    saveMemberBtn.disabled = true;
-    saveMemberBtn.textContent = "Saving...";
+    closeModal();
+    await loadMembers();
 
-    try {
-        const editing = editingMemberId !== null;
-
-        const url = editing
-            ? `/api/members/${editingMemberId}`
-            : "/api/members";
-
-        const response = await fetch(url, {
-            method: editing ? "PUT" : "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ name, role })
-        });
-
-        if (!response.ok) {
-            throw new Error("Unable to save team member.");
-        }
-
-        closeModal();
-        showMessage(editing
-            ? "Team member updated successfully!"
-            : "New team member added successfully!"
-        );
-
-        await loadMembers();
-
-    } catch (error) {
-        showMessage(error.message, true);
-    } finally {
-        saveMemberBtn.disabled = false;
-        saveMemberBtn.textContent =
-            editingMemberId === null ? "Add Member" : "Save Changes";
-    }
+  } catch (error) {
+    alert("Unable to save member. Please try again.");
+    console.error(error);
+  } finally {
+    saveMemberBtn.disabled = false;
+  }
 });
 
 // DELETE MEMBER
 async function deleteMember(id) {
-    const member = membersData.find(item => item.id === id);
+  if (!confirm("Are you sure you want to delete this member?")) {
+    return;
+  }
 
-    if (!member) return;
+  try {
+    const response = await fetch(`/api/members/${id}`, {
+      method: "DELETE"
+    });
 
-    const confirmed = confirm(
-        `Are you sure you want to delete ${member.name}?`
-    );
-
-    if (!confirmed) return;
-
-    try {
-        const response = await fetch(`/api/members/${id}`, {
-            method: "DELETE"
-        });
-
-        if (!response.ok) {
-            throw new Error("Unable to delete team member.");
-        }
-
-        showMessage("Team member deleted successfully!");
-        await loadMembers();
-
-    } catch (error) {
-        showMessage(error.message, true);
+    if (!response.ok) {
+      throw new Error("Unable to delete member");
     }
-}
 
-// INITIAL LOAD HAPPENS AFTER INTRO
+    await loadMembers();
+
+  } catch (error) {
+    alert("Unable to delete member. Please try again.");
+    console.error(error);
+  }
+}
