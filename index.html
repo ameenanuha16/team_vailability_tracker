@@ -1,181 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team Availability Tracker</title>
-    <link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Availability Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-    <!-- ANIMATED INTRO -->
-    <section id="introScreen" class="intro-screen">
-        <div class="intro-glow"></div>
+  <section id="introScreen" class="intro-screen">
+    <div class="intro-content">
+      <div class="logo">TS</div>
+      <h1>Team Availability Tracker</h1>
+      <p>Manage your team. Stay connected.</p>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </section>
 
-        <div class="intro-content">
-            <div class="intro-logo">T</div>
-            <p class="intro-small">SMART TEAM MANAGEMENT</p>
+  <main id="dashboard" class="dashboard hidden">
+    <header class="topbar">
+      <div>
+        <h1>TeamSync</h1>
+        <p>Team Availability Dashboard</p>
+      </div>
+      <button id="addMemberBtn" class="primary-btn">+ Add Member</button>
+    </header>
 
-            <h1>
-                TEAM <span>AVAILABILITY</span><br>
-                TRACKER
-            </h1>
-
-            <p class="intro-description">
-                Keeping teams connected, one update at a time.
-            </p>
-
-            <div class="loading-track">
-                <div class="loading-progress"></div>
-            </div>
-
-            <p class="intro-loading">PREPARING YOUR WORKSPACE...</p>
-        </div>
+    <section class="stats">
+      <div class="stat-card">
+        <span>Total Members</span>
+        <h2 id="totalMembers">0</h2>
+      </div>
+      <div class="stat-card">
+        <span>Available</span>
+        <h2 id="availableMembers">0</h2>
+      </div>
+      <div class="stat-card">
+        <span>Unavailable</span>
+        <h2 id="unavailableMembers">0</h2>
+      </div>
     </section>
 
-    <!-- MAIN DASHBOARD -->
-    <div id="dashboard" class="dashboard hidden">
+    <section class="team-section">
+      <h2>Our Team Members</h2>
+      <div id="memberList" class="member-list"></div>
+    </section>
+  </main>
 
-        <aside class="sidebar">
-            <div class="brand">
-                <div class="brand-icon">T</div>
-                <span>TeamSync</span>
-            </div>
+  <div id="memberModal" class="modal hidden">
+    <div class="modal-box">
+      <button id="closeModal" class="close-btn" type="button">×</button>
+      <h2 id="modalTitle">Add Member</h2>
 
-            <nav>
-                <a class="active" href="#dashboard">▦ Dashboard</a>
-                <a href="#team">♙ Team Members</a>
-            </nav>
+      <form id="memberForm">
+        <label for="memberName">Member Name</label>
+        <input id="memberName" type="text" required>
 
-            <div class="sidebar-bottom">
-                <span class="status-dot"></span>
-                Team workspace active
-            </div>
-        </aside>
+        <label for="memberRole">Role</label>
+        <input id="memberRole" type="text" required>
 
-        <main class="main-content">
-
-            <header class="topbar">
-                <div>
-                    <p class="eyebrow">TEAM MANAGEMENT</p>
-                    <h1>Availability Dashboard</h1>
-                    <p class="subtitle">
-                        Manage your team's availability in one place.
-                    </p>
-                </div>
-
-                <div class="admin-profile">
-                    <div class="avatar admin-avatar">A</div>
-                    <div>
-                        <strong>Administrator</strong>
-                        <small>Team Manager</small>
-                    </div>
-                </div>
-            </header>
-
-            <section class="welcome-card">
-                <div>
-                    <p class="welcome-label">YOUR TEAM AT A GLANCE</p>
-                    <h2>Great teams stay connected.</h2>
-                    <p>Update availability and keep everyone in sync.</p>
-                </div>
-                <div class="welcome-symbol">✦</div>
-            </section>
-
-            <section class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-heading">Total Members</div>
-                    <div class="stat-number" id="totalCount">0</div>
-                    <div class="stat-note">Registered team members</div>
-                </div>
-
-                <div class="stat-card available-card">
-                    <div class="stat-heading">Available</div>
-                    <div class="stat-number" id="availableCount">0</div>
-                    <div class="stat-note">Ready to collaborate</div>
-                </div>
-
-                <div class="stat-card unavailable-card">
-                    <div class="stat-heading">Unavailable</div>
-                    <div class="stat-number" id="unavailableCount">0</div>
-                    <div class="stat-note">Currently away</div>
-                </div>
-            </section>
-
-            <section class="team-section" id="team">
-
-                <div class="section-heading">
-                    <div>
-                        <h2>Team Members</h2>
-                        <p>Manage people and update their availability.</p>
-                    </div>
-
-                    <button class="add-button" id="addMemberBtn">
-                        + Add Member
-                    </button>
-                </div>
-
-                <div class="team-table">
-                    <div class="table-header">
-                        <span>MEMBER</span>
-                        <span>ROLE</span>
-                        <span>STATUS</span>
-                        <span>AVAILABILITY</span>
-                        <span>ACTIONS</span>
-                    </div>
-
-                    <div id="teamList">
-                        <p class="loading">Loading team members...</p>
-                    </div>
-                </div>
-
-                <p class="message" id="message"></p>
-            </section>
-
-            <footer>
-                TeamSync © 2026 · Team Availability Tracker
-            </footer>
-
-        </main>
+        <button id="saveMemberBtn" class="primary-btn" type="submit">
+          Add Member
+        </button>
+      </form>
     </div>
+  </div>
 
-    <!-- ADD / EDIT MEMBER MODAL -->
-    <div class="modal hidden" id="memberModal">
-        <div class="modal-box">
-            <button class="close-button" id="closeModal">×</button>
-
-            <p class="eyebrow">TEAM MANAGEMENT</p>
-            <h2 id="modalTitle">Add Team Member</h2>
-            <p class="modal-description">
-                Enter the details of your team member.
-            </p>
-
-            <form id="memberForm">
-                <label for="memberName">Full Name</label>
-                <input
-                    type="text"
-                    id="memberName"
-                    placeholder="Enter member name"
-                    required
-                    maxlength="60"
-                >
-
-                <label for="memberRole">Role / Position</label>
-                <input
-                    type="text"
-                    id="memberRole"
-                    placeholder="e.g. Frontend Developer"
-                    required
-                    maxlength="60"
-                >
-
-                <button type="submit" class="save-button" id="saveMemberBtn">
-                    Save Member
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <script src="/static/script.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
