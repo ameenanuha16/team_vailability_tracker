@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Availability Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">T</div>
+                <span>TeamSync</span>
+            </div>
+
+            <nav>
+                <a class="active" href="/">▦ Dashboard</a>
+                <a href="#team">♙ Team Members</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span class="status-dot"></span>
+                Team workspace active
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">TEAM MANAGEMENT</p>
+                    <h1>Availability Dashboard</h1>
+                    <p class="subtitle">Manage your team's availability in one place.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="avatar admin-avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small>Team Manager</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="welcome-card">
+                <div>
+                    <p class="welcome-label">YOUR TEAM AT A GLANCE</p>
+                    <h2>Great teams stay connected.</h2>
+                    <p>Update availability and keep everyone in sync.</p>
+                </div>
+                <div class="welcome-symbol">✦</div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-heading">Total Members</div>
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-note">Registered team members</div>
+                </div>
+
+                <div class="stat-card available-card">
+                    <div class="stat-heading">Available</div>
+                    <div class="stat-number" id="availableCount">0</div>
+                    <div class="stat-note">Ready to collaborate</div>
+                </div>
+
+                <div class="stat-card unavailable-card">
+                    <div class="stat-heading">Unavailable</div>
+                    <div class="stat-number" id="unavailableCount">0</div>
+                    <div class="stat-note">Currently away</div>
+                </div>
+            </section>
+
+            <section class="team-section" id="team">
+                <div class="section-heading">
+                    <div>
+                        <h2>Team Members</h2>
+                        <p>Switch availability on or off for each member.</p>
+                    </div>
+                    <span class="live-badge">
+                        <span class="status-dot"></span> LIVE STATUS
+                    </span>
+                </div>
+
+                <div class="team-table">
+                    <div class="table-header">
+                        <span>MEMBER</span>
+                        <span>ROLE</span>
+                        <span>STATUS</span>
+                        <span>AVAILABILITY</span>
+                    </div>
+
+                    <div id="teamList">
+                        <p class="loading">Loading team members...</p>
+                    </div>
+                </div>
+
+                <p class="message" id="message"></p>
+            </section>
+
+            <footer>
+                TeamSync © 2026 · Team Availability Tracker
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
