@@ -50,7 +50,7 @@ def initialize_database():
 
 @app.route("/")
 def home():
-    return send_file("index.html")
+    return send_file( ".", "index.html")
 
 
 @app.route("/api/members", methods=["GET"])
